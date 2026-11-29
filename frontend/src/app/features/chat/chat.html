@@ -16,58 +16,63 @@
       </div>
     </div>
 
-    <div class="chat__messages">
 
-      <p class="chat__conversation-label">
-        New conversation
-      </p>
+  <div class="chat__messages" role="log">
 
-      <div class="message message--assistant">
+    <p class="chat__conversation-label">
+      New conversation
+    </p>
+
+    @for (message of messages(); track message.id) {
+
+      <div
+        class="message"
+        [class.message--assistant]="message.role === 'assistant'"
+        [class.message--user]="message.role === 'user'"
+      >
+
         <span class="message__sender">
-          HealthConnect Assistant
+          {{ message.role === 'assistant' ? 'HealthConnect Assistant' : 'You' }}
         </span>
 
         <div class="message__bubble">
-          Hello! Welcome to HealthConnect AI.
-          How can I help you today?
+          {{ message.content }}
         </div>
+
       </div>
 
-      <div class="message message--user">
-        <span class="message__sender">You</span>
-
-        <div class="message__bubble">
-          How do I book an appointment?
-        </div>
-      </div>
+    }
 
     </div>
 
     <div class="chat__footer">
-
       <div class="chat__input-container">
-        <input
-          class="chat__input"
-          type="text"
-          placeholder="Type your message..."
-          aria-label="Type your message"
-          autocomplete="off"
-        />
-
-        <button
-          class="chat__send-button"
-          type="button"
+       <form
+          class="chat__input-container"
+          (ngSubmit)="sendMessage()"
         >
-          Send
-        </button>
-      </div>
 
-      <p class="chat__disclaimer">
-        Prototype only. Do not enter personal or medical information.
-      </p>
+          <input
+            class="chat__input"
+            type="text"
+            name="message"
+            placeholder="Type your message..."
+            aria-label="Type your message"
+            autocomplete="off"
+            [(ngModel)]="draft"
+          />
+
+          <button
+            class="chat__send-button"
+            type="submit"
+            [disabled]="!draft.trim()"
+          >
+            Send
+           </button>
+        </form>
 
     </div>
-
   </div>
 
+  </div>
 </section>
