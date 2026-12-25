@@ -1,7 +1,8 @@
 
-import { Component, signal } from '@angular/core';
+import { Component, signal, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Message } from './models/message.model';
+import { ChatService } from './services/chat.service';
 
 @Component({
   selector: 'app-chat',
@@ -10,6 +11,8 @@ import { Message } from './models/message.model';
   styleUrl: './chat.scss',
 })
 export class Chat {
+
+  private readonly chatService = inject(ChatService);
 
   readonly messages = signal<Message[]>([
     {
@@ -24,24 +27,42 @@ export class Chat {
   private nextMessageId = 2;
 
   sendMessage(): void {
-
     const content = this.draft.trim();
 
     if (!content) {
       return;
     }
 
-    const newMessage: Message = {
+    // Create the user's message
+    const userMessage: Message = {
       id: this.nextMessageId++,
       role: 'user',
       content: content
     };
 
+    // Add the user's message to the conversation
     this.messages.update(currentMessages => [
       ...currentMessages,
-      newMessage
+      userMessage
     ]);
 
+    // Clear the input field
     this.draft = '';
+
+    // Request a reply from the service
+    const reply = this.chatService.getReply(content);
+
+    // Create the assistant's message
+    const assistantMessage: Message = {
+      id: this.nextMessageId++,
+      role: 'assistant',
+      content: reply
+    };
+
+    // Add the assistant's response
+    this.messages.update(currentMessages => [
+      ...currentMessages,
+      assistantMessage
+    ]);
   }
 }
